@@ -1,0 +1,9 @@
+ snapshots:
+  - name: snap_movies
+    relation: source('movielens', 'movies')
+    config:
+      schema: snapshots
+      unique_key: movieId
+      strategy: check
+      check_cols: [title, genres]
+      hard_deletes: invalidate

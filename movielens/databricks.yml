@@ -1,0 +1,13 @@
+# Databricks Asset Bundle: deploy the dbt job as code
+bundle:
+  name: movielens_dbt
+
+include:
+  - resources/*.yml
+
+targets:
+  prod:
+    mode: production
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}

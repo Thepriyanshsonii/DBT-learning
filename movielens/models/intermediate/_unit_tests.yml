@@ -1,0 +1,29 @@
+unit_tests:
+  - name: test_title_and_year_are_split
+    model: stg_movielens__movies
+    given:
+      - input: source('movielens', 'movies')
+        rows:
+          - {movieId: 1, title: "Toy Story (1995)", genres: "Comedy"}
+          - {movieId: 2, title: "Untitled Film", genres: "(no genres listed)"}
+    expect:
+      rows:
+        - {movie_id: 1, title: "Toy Story", release_year: 1995, genres: "Comedy"}
+        - {movie_id: 2, title: "Untitled Film", release_year: null, genres: null}
+
+  - name: test_weighted_rating
+    model: int_movie_rating_stats
+    overrides:
+      vars: {min_votes: 2}
+    given:
+      - input: ref('stg_movielens__ratings')
+        rows:
+          - {movie_id: 1, rating: 5.0}
+          - {movie_id: 2, rating: 3.0}
+          - {movie_id: 2, rating: 3.0}
+          - {movie_id: 2, rating: 3.0}
+    expect:
+      rows:
+        # global average = 3.5
+        - {movie_id: 1, rating_count: 1, avg_rating: 5.0, weighted_rating: 4.0}
+        - {movie_id: 2, rating_count: 3, avg_rating: 3.0, weighted_rating: 3.2}

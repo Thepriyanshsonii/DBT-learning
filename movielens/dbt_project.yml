@@ -1,0 +1,39 @@
+name: movielens
+version: '1.0.0'
+config-version: 2
+profile: movielens
+
+require-dbt-version: [">=1.12.0", "<2.0.0"]
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+
+vars:
+  dev_sample: false         # set true to read only recent ratings in dev and ci
+  dev_start_date: '2014-01-01'
+  min_votes: 500            # used by the weighted rating
+
+models:
+  movielens:
+    +persist_docs: {relation: true, columns: true}
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  movielens:
+    +schema: seeds
+
+# Topic 17: hooks
+on-run-end:
+  - "{{ log_run_end() }}"

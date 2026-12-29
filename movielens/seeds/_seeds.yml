@@ -1,0 +1,8 @@
+seeds:
+  - name: genre_groups
+    description: Business grouping of genres, owned by the content team.
+    config:
+      column_types: {genre: string, genre_group: string}
+    columns:
+      - name: genre
+        data_tests: [unique, not_null]

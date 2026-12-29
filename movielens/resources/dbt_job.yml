@@ -1,0 +1,30 @@
+variables:
+  warehouse_id:
+    description: SQL warehouse ID
+
+resources:
+  jobs:
+    movielens_dbt_daily:
+      name: movielens_dbt_daily
+      schedule:
+        quartz_cron_expression: "0 30 6 * * ?"
+        timezone_id: Asia/Kolkata
+        pause_status: PAUSED
+      tasks:
+        - task_key: dbt_build
+          environment_key: dbt
+          dbt_task:
+            project_directory: ../
+            warehouse_id: ${var.warehouse_id}
+            catalog: workspace
+            schema: dbt_prod
+            commands:
+              - dbt deps
+              - dbt source freshness
+              - dbt build --exclude-resource-type unit_test
+      environments:
+        - environment_key: dbt
+          spec:
+            environment_version: "3"
+            dependencies:
+              - dbt-databricks==1.13.2

@@ -1,0 +1,8 @@
+exposures:
+  - name: content_performance_dashboard
+    type: dashboard
+    maturity: medium
+    owner: {name: Content Team, email: content@example.com}
+    depends_on:
+      - ref('mart_movie_performance')
+      - ref('mart_genre_performance')

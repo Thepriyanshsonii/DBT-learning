@@ -1,0 +1,37 @@
+models:
+  - name: stg_movielens__movies
+    description: One row per movie, title and release year separated.
+    columns:
+      - name: movie_id
+        data_tests: [unique, not_null]
+  - name: stg_movielens__ratings
+    description: One row per user per movie.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [user_id, movie_id]
+    columns:
+      - name: user_id
+        data_tests: [not_null]
+      - name: movie_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_movielens__movies')
+                field: movie_id
+      - name: rating
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
+                quote: false
+  - name: stg_movielens__links
+    columns:
+      - name: movie_id
+        data_tests: [unique, not_null]
+      - name: tmdb_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn     # 252 known gaps: warn, do not stop

@@ -1,0 +1,7 @@
+selectors:
+  - name: daily_core
+    description: Models tagged daily, plus everything they need
+    definition:
+      method: tag
+      value: daily
+      parents: true

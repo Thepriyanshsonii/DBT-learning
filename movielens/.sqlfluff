@@ -1,0 +1,8 @@
+[sqlfluff]
+templater = dbt
+dialect = databricks
+max_line_length = 110
+exclude_rules = references.keywords
+
+[sqlfluff:templater:dbt]
+project_dir = .

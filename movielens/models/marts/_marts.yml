@@ -1,0 +1,110 @@
+groups:
+  - name: content_analytics
+    owner:
+      name: Content Analytics Team
+      email: content-analytics@example.com
+
+models:
+  - name: dim_movies
+    description: "{{ doc('dim_movies') }}"
+    columns:
+      - name: movie_id
+        description: Movie identifier from MovieLens.
+        data_tests: [unique, not_null]
+  - name: dim_users
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+  - name: dim_genres
+    columns:
+      - name: genre_key
+        data_tests: [unique, not_null]
+  - name: bridge_movie_genre
+    columns:
+      - name: movie_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_movies'), field: movie_id}
+      - name: genre_key
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_genres'), field: genre_key}
+  - name: fct_ratings
+    description: One row per rating (grain = user + movie).
+    semantic_model:
+      enabled: true
+      name: ratings
+    agg_time_dimension: rated_date
+    metrics:
+      - name: total_ratings
+        label: Total ratings
+        type: simple
+        agg: count
+        expr: rating_key
+      - name: average_rating
+        label: Average rating
+        type: simple
+        agg: average
+        expr: rating
+    columns:
+      - name: rating_key
+        data_tests: [unique, not_null]
+        entity: {type: primary, name: rating}
+      - name: movie_id
+        entity: {type: foreign, name: movie}
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_movies'), field: movie_id}
+      - name: rated_date
+        granularity: day
+        dimension: {type: time}
+      - name: user_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_users'), field: user_id}
+      - name: rating
+        data_tests:
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments: {min_value: 0.5, max_value: 5}
+  - name: fct_daily_ratings
+    columns:
+      - name: rated_date
+        data_tests: [unique, not_null]
+
+  - name: mart_movie_performance
+    description: Public movie scorecard used by the content team.
+    latest_version: 2
+    config:
+      group: content_analytics
+      access: public
+      contract: {enforced: true}
+    columns:
+      - name: movie_id
+        data_type: bigint
+        constraints: [{type: not_null}]
+        data_tests: [unique]
+      - name: title
+        data_type: string
+      - name: release_year
+        data_type: int
+      - name: rating_count
+        data_type: bigint
+      - name: avg_rating
+        data_type: double
+      - name: weighted_rating
+        data_type: double
+    versions:
+      - v: 2
+      - v: 1
+        deprecation_date: 2027-06-30
+        config:
+          contract: {enforced: false}   # v1 is a view kept for old users
+        columns:
+          - include: [movie_id, title, rating_count, avg_rating]
+
+  - name: metricflow_time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
